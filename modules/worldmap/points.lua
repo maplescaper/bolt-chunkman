@@ -35,8 +35,8 @@ local M = {}
 -- { pickerSW, pickerNE, pickerToBoltOffset }; chunk ID = regionX*256 + regionZ
 local REGION_REMAP = {
     { 14870, 18212, -7785 },   -- Arc Islands
-    { 14655, 16967,  5857 },   -- Anachronia
-    { 16176, 17720, -2844 },   -- Havenhythe
+    { 14398, 16710,  6114 },   -- Anachronia
+    { 16176, 19256, -2844 },   -- Havenhythe
     {  7471,  7986, -2265 },   -- Lost Grove
 }
 
@@ -74,7 +74,7 @@ function M.pickerToBolt(prx, prz)
 end
 
 -- world units -> window px on the world map. nil while the anchor is not
--- established or when the point falls off the 43x50 map grid.
+-- established or when the point falls off the 47x49 map grid.
 function M.worldToMap(wx, wz)
     local mp = anc.draw
     if not mp then return nil end
@@ -95,7 +95,7 @@ end
 
 -- window px on the world map -> world units (the exact inverse of worldToMap,
 -- for click handling). nil while the anchor is not established or when the
--- pixel falls off the 43x50 map grid. The returned position is fractional
+-- pixel falls off the 47x49 map grid. The returned position is fractional
 -- (sub-tile); floor(wx / 512) for the tile, floor(wx / (512 * 64)) for the
 -- IN-GAME (bolt) region, as the remap boxes are already applied.
 function M.mapToWorld(sx, sy)

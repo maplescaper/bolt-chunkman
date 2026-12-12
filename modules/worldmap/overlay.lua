@@ -17,7 +17,7 @@
 --                     maxDrawn = 640 }       -- per-frame label cap
 --
 -- configure merges only the fields present; call it again any time. The label
--- atlas (a ~1806x700 surface baking all 43x50 IDs) is built lazily on the
+-- atlas (a ~1974x686 surface baking all 47x49 IDs) is built lazily on the
 -- first enable, so consumers that never turn labels on never allocate it.
 
 local mreq = ...
@@ -67,7 +67,7 @@ local DIGIT_FONT = {
     [4] = {5,5,7,1,1}, [5] = {7,4,7,1,7}, [6] = {7,4,7,5,7}, [7] = {7,1,1,2,2},
     [8] = {7,5,7,5,7}, [9] = {7,5,7,1,7},
 }
--- All 43x50 chunk IDs are baked ONCE into a single 1806x700 surface (digits
+-- All 47x49 chunk IDs are baked ONCE into a single 1974x686 surface (digits
 -- at 2px per font pixel on a translucent backing); a label is then ONE
 -- drawtoscreen call, scaled on the GPU.
 local LBL_W, LBL_H = 42, 14

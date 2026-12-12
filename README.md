@@ -161,8 +161,8 @@ these are the following:
 | Region | Bolt | Chunk Picker | Difference to Add/Subtract |
 | --- | --- | --- | --- |
 | Arc Islands | S/W: 7085   N/E: 10427 | S/W: 14870   N/E: 18212 | 7785 (Subtract) |
-| Anachronia | S/W: 20512   N/E: 22824 | S/W: 14655   N/E: 16967 | 5857 (Add) |
-| Havenhythe | S/W: 13332   N/E: 14876 | S/W: 16176   N/E: 17720 | 2844 (Subtract) |
+| Anachronia | S/W: 20512   N/E: 22824 | S/W: 14398   N/E: 16710 | 6114 (Add) |
+| Havenhythe | S/W: 13332   N/E: 16412 | S/W: 16176   N/E: 19256 | 2844 (Subtract) |
 | Lost Grove | S/W: 5206   N/E: 5721 | S/W: 7471   N/E: 7986 | 2265 (Subtract) |
 
 It seems to be possible to add/subtract the difference between the S/W chunk IDs to map from the chunk picker to the plugin.

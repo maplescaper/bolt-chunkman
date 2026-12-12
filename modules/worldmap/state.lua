@@ -15,6 +15,8 @@ local M = {}
 M.DEBUG = false
 
 M.TARGET        = "runescapesurface"  -- map title, lower-cased, spaces removed
+M.TITLE_ROW_TOL = 8      -- raw px: a bare title and a zoom readout whose glyph
+                         --  rows lie within this count the same as one run
 M.FRAGMENTS     = { "surf", "urfac", "scape", "rune", "unesc" }
 M.DUP_PX        = 2      -- glyph copies within this many px are outline dupes
 M.MAX_IMAGES    = 6000   -- per-batch scan cap
@@ -60,11 +62,11 @@ M.DIS_BAD      = 2     -- confident disagreements before the cache is wiped
 M.VERIFY_EVERY = 45    -- frames between verify matches while anchored
 M.SLOT_CAP     = 800   -- atlas-slot identity cache size bound
 
--- chunk grid: the world map spans exactly 43x50 chunks, top-left chunk =
--- region (29,71), chunk ID = regionX*256 + regionZ (calibrated against the
+-- chunk grid: the world map spans exactly 47x49 chunks, top-left chunk =
+-- region (29,70), chunk ID = regionX*256 + regionZ (calibrated against the
 -- Chunk Picker over the same resources/runescape_world_map.png)
-M.GRID_COLS, M.GRID_ROWS = 43, 50
-M.REGION_X0, M.REGION_Z0 = 29, 71
+M.GRID_COLS, M.GRID_ROWS = 47, 49
+M.REGION_X0, M.REGION_Z0 = 29, 70
 
 -- ---- state ----
 -- S: general per-session/per-frame state (one table, not many locals, to
@@ -73,6 +75,7 @@ M.S = {
     frame = 0, swaps = 0, batches = 0, err = 0,
     images = 0, glyphs = 0, shownImages = 0, shownGlyphs = 0,
     seen = false, ttl = 0, wasOpen = false, lastLine = "",
+    titleY = nil, titleLine = nil, pct = {},   -- this frame's bare title row + "NN%" runs
     lines = {}, cands = {}, shownLines = {}, shownCands = {},
     mapView = nil, wasMapView = false, wasAnchored = false,
     zoom = nil, zoomCand = nil, zoomN = 0, zoomF = -1e9,

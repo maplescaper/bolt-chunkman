@@ -1,14 +1,14 @@
 -- chunkfind: identify WHICH world-map chunks the drawn map tiles show, by
 -- matching sampled tile luminance against downsampled references of
--- resources/runescape_world_map.png (mapref2 = 2 cells/chunk 86x100,
--- mapref4 = 4 cells/chunk 172x200).
+-- resources/runescape_world_map.png (mapref2 = 2 cells/chunk 94x98,
+-- mapref4 = 4 cells/chunk 188x196).
 --
 -- All of one frame's samples form a single rigid template: their relative
 -- chunk coordinates are known exactly from the tile lattice (tiles are
 -- axis-aligned, uniformly sized, and each spans 2^e2 chunks). The only
 -- unknowns are WHERE that template sits on the reference map (an integer
 -- cell offset) and, on cold starts, the LOD scale e2. Both are searched
--- exhaustively: the reference is only 86x100 cells, so a global search is
+-- exhaustively: the reference is only 94x98 cells, so a global search is
 -- cheap, and it removes any dependence on a predicted position. Scoring is
 -- normalised cross-correlation, so brightness/contrast differences between
 -- the live map and the reference don't matter.

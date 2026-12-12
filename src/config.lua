@@ -137,8 +137,8 @@ for _, e in ipairs(M.SCHEMA) do M.SCHEMA_BY_KEY[e.key] = e end
 M.EXTRA_OVERWORLD_BOXES = {
     { 5206, 5721 },
     { 7085, 10427 },
-    { 20512, 22824 },
-    { 13332, 14876 },
+    { 20512, 22824 },   -- Anachronia
+    { 13332, 16412 },   -- Havenhythe
 }
 
 -- Chunk Picker -> Bolt chunk-ID remap. The picker stores a handful of regions at
@@ -150,8 +150,8 @@ M.EXTRA_OVERWORLD_BOXES = {
 -- region boxes, so a scalar lo<=id<=hi test would misclassify them.
 M.REGION_REMAP = {
     { 14870, 18212, -7785 },   -- Arc Islands
-    { 14655, 16967,  5857 },   -- Anachronia
-    { 16176, 17720, -2844 },   -- Havenhythe
+    { 14398, 16710,  6114 },   -- Anachronia
+    { 16176, 19256, -2844 },   -- Havenhythe
     {  7471,  7986, -2265 },   -- Lost Grove
 }
 

@@ -17,20 +17,36 @@ local TILE_MIN_ATLAS, TILE_MAX_ATLAS = state.TILE_MIN_ATLAS, state.TILE_MAX_ATLA
 local TILE_MIN_DRAWN, TILE_MAX_LIST = state.TILE_MIN_DRAWN, state.TILE_MAX_LIST
 
 -- ---- OCR ----
-local function record(line, sample)
+-- y: raw px of the run's first glyph (the same quad vertex for every glyph,
+-- so glyphs on one text row agree to within a few px). bad: the run skipped
+-- a glyph-sized image the font table did not know, so digits may be missing
+-- from it: it may still open the map, but its zoom value is not trusted (a
+-- dropped digit would miscalibrate the scale gate).
+local function record(line, sample, y, bad)
     local low = line:lower()
-    -- The map is "open" only when the ACTIVE title is seen, and the active
-    -- title's glyph run carries the zoom readout right after it (it reads
-    -- like "runescapesurface100%"). The same surface NAME also renders as a
-    -- bare label in the map-selection dropdown, even while a different
-    -- surface is displayed, so a bare match without the digits+% suffix must
-    -- not count: it would hold the map "open" (and paint overlays) over
-    -- surfaces that can never anchor.
+    -- The map is "open" only when the ACTIVE title is seen together with the
+    -- zoom readout. In the original map interface both were one glyph run
+    -- ("runescapesurface100%"). The interface reworked in December 2026
+    -- draws the surface name in a dropdown and the zoom % at the far right
+    -- of the same bar, so they arrive as SEPARATE runs, possibly in either
+    -- order and with the search box text in between: a bare title only
+    -- records its row here and the driver pairs it with a "NN%" run seen on
+    -- the same row this frame. A bare title on its own must still not
+    -- count: the surface NAME also renders as a label in the opened
+    -- map-selection list (even while a different surface is displayed) and
+    -- would hold the map "open" over surfaces that can never anchor; those
+    -- list entries sit on other rows.
     local ti = low:find(TARGET, 1, true)
-    if ti and low:find("%d+%%", ti + #TARGET) then
-        S.seen = true
-        S.lastLine = line
+    if ti then
+        if low:find("%d+%%", ti + #TARGET) then
+            S.seen = true
+            S.lastLine = bad and (line:sub(1, ti + #TARGET - 1) .. "?%") or line
+        elseif not S.titleY then
+            S.titleY, S.titleLine = y, line
+        end
     end
+    local pct = low:match("(%d+%%)$")
+    if pct and #S.pct < 8 then S.pct[#S.pct + 1] = { y = y, text = pct, ok = not bad } end
     for f = 1, #FRAGMENTS do
         if low:find(FRAGMENTS[f], 1, true) then S.cands[line] = true; break end
     end
@@ -74,15 +90,16 @@ local function scan2d(event)
     local lastx, lasty, lastax, lastay      -- consecutive-dup glyph skip
     local run = {}                          -- chars of the current string
     local runY, runLastX, prevLine
+    local runBad = false                    -- run skipped an unknown glyph
     local batchTiles = {}
 
     local function endRun()
         if #run > 0 then
             local line = table.concat(run)
-            if line ~= prevLine then record(line, sample); prevLine = line end
+            if line ~= prevLine then record(line, sample, runY, runBad); prevLine = line end
             run = {}
         end
-        runY, runLastX = nil, nil
+        runY, runLastX, runBad = nil, nil, false
     end
 
     for i = 1, vertexcount, vpi do
@@ -213,7 +230,15 @@ local function scan2d(event)
         lastx, lasty, lastax, lastay = x, y, ax, ay
         do
             local c = chat:lookupchatcharacter(event, ax, ay, aw, ah)
-            if not c then goto continue end
+            if not c then
+                -- a glyph-sized image the table does not know, sitting on the
+                -- current run's row: the run is incomplete (see record)
+                if runY and aw <= 40 and ah >= 6 and ah <= 40
+                        and math.abs(y - runY) <= 3 then
+                    runBad = true
+                end
+                goto continue
+            end
             S.glyphs = S.glyphs + 1
             if runY == nil then
                 runY, runLastX, run[1] = y, x, c

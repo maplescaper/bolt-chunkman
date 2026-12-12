@@ -19,6 +19,7 @@ local resolveMapView = mapview.resolveMapView
 local updateAnchor = anchor.updateAnchor
 local drawOverlays = overlay.drawOverlays
 local OPEN_TTL, SAMPLE_EVERY = state.OPEN_TTL, state.SAMPLE_EVERY
+local TITLE_ROW_TOL = state.TITLE_ROW_TOL
 local FLUSH_EVERY, VERIFY_EVERY = state.FLUSH_EVERY, state.VERIFY_EVERY
 local MAX_DUMP_LINES = state.MAX_DUMP_LINES
 
@@ -46,6 +47,20 @@ end
 
 local function onswap()
     S.swaps = S.swaps + 1
+    -- split title: a bare surface title plus a "NN%" zoom readout on the same
+    -- text row (the reworked map bar draws them as separate runs) is the
+    -- active title. Joined here so the zoom parse below sees one line; an
+    -- untrusted readout (see scan.record) contributes no digits.
+    if not S.seen and S.titleY then
+        local pct = S.pct
+        for i = 1, #pct do
+            if math.abs(pct[i].y - S.titleY) <= TITLE_ROW_TOL then
+                S.seen = true
+                S.lastLine = S.titleLine .. (pct[i].ok and pct[i].text or "?%")
+                break
+            end
+        end
+    end
     if S.seen then S.ttl = OPEN_TTL elseif S.ttl > 0 then S.ttl = S.ttl - 1 end
     local open = S.ttl > 0
     if open ~= S.wasOpen then
@@ -206,6 +221,7 @@ local function onswap()
 
     -- reset per-frame collections
     S.seen = false
+    S.titleY, S.titleLine, S.pct = nil, nil, {}
     S.images, S.glyphs = 0, 0
     S.lines, S.cands = {}, {}
     tile.list, tile.big, tile.dump = {}, {}, {}
